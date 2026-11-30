@@ -75,10 +75,13 @@ jobs:
       - name: Build and push to Cachix
         if: steps.openidea.outputs.changed == 'true' || steps.nordwand.outputs.changed == 'true' || github.event_name == 'workflow_dispatch' || github.event_name == 'push'
         run: |
-          nix build .#openidea .#nerdwand-mono
-          cachix push "$CACHIX_CACHE" $(nix path-info -r .#openidea .#nerdwand-mono)
+          nix build --impure .#openidea .#nerdwand-mono .#harmonyos-sans
+          cachix push "$CACHIX_CACHE" $(nix path-info -r --impure .#openidea .#nerdwand-mono .#harmonyos-sans)
         env:
           CACHIX_CACHE: ${{ vars.CACHIX_CACHE }}
+          # harmonyos-sans is unfreeRedistributable; --impure lets the flake
+          # see this so the license check passes.
+          NIXPKGS_ALLOW_UNFREE: "1"
 
       - name: Build and push WindInput to Cachix
         run: |
