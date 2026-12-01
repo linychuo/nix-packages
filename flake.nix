@@ -19,7 +19,13 @@
     flake-utils.lib.eachDefaultSystem (
       system:
       let
-        pkgs = nixpkgs.legacyPackages.${system};
+        # harmonyos-sans is unfreeRedistributable. Allow unfree in this flake so
+        # consumers (the main flake) can evaluate it in pure mode; otherwise the
+        # license check fires on the consumer's side.
+        pkgs = import nixpkgs {
+          inherit system;
+          config.allowUnfree = true;
+        };
 
         packageNames = map (name: builtins.substring 0 (builtins.stringLength name - 4) name) (
           builtins.filter (name: builtins.match ".+\\.nix" name != null) (
