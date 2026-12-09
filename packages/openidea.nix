@@ -2,14 +2,14 @@ pkgs:
 
 let
   pname = "openidea";
-  version = "0.1.58";
+  version = "0.1.59";
 in
 pkgs.stdenv.mkDerivation {
   inherit pname version;
 
   src = pkgs.fetchurl {
     url = "https://github.com/l0ng-ai/openidea/releases/download/v${version}/OpenIDEA_${version}_amd64.deb";
-    hash = "sha256-P+BNIHAduTHKM+EUhnmX4vf7ixcukNjwhrT0OdI0OKo=";
+    hash = "sha256-2njN70Yvsz5iyOYvuzeQ6YVBdLV5cvEeLE6OUe4h2A8=";
   };
 
   nativeBuildInputs = with pkgs; [
