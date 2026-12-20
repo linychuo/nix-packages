@@ -97,11 +97,11 @@
         "wind-ui-rust": "wind-ui-rust"
       },
       "locked": {
-        "lastModified": 1795428050,
-        "narHash": "sha256-FFiW9RRL2uuPOAXiWyBvqx/0+Wi1d/HQBim3JeuZhVc=",
+        "lastModified": 1796360961,
+        "narHash": "sha256-piMN8MdUxvseAjL1f3wKPNGKDxC2T/Qj1bmDlarqK/g=",
         "owner": "huanfeng",
         "repo": "WindInput",
-        "rev": "b591f062b6864a8b72ccdbd0ad6c340073214c47",
+        "rev": "7f8ca09d54328fa93136f56ecc49578f1635bdb7",
         "type": "github"
       },
       "original": {
