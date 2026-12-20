@@ -10,8 +10,15 @@ local machine can pull the prebuilt store path instead of building it.
 flake.nix                  # auto-discovers every packages/*.nix
 packages/
   openidea.nix             # openidea: wraps the official release .deb
+  harmonyos-sans.nix       # Huawei HarmonyOS Sans SC font
 .github/workflows/build.yml
 ```
+
+WindInput is not a `packages/*.nix` file: it is a flake input
+(`windinput.url = "github:huanfeng/WindInput"`) wrapped in `flake.nix` with
+two local patches (variable-font TTC face index + wayland addon dependency).
+Because it is an input, its version lives in `flake.lock`, not in a package
+file.
 
 Adding a package: drop a `packages/<name>.nix` that takes `pkgs` and returns
 a derivation. It is picked up automatically.
@@ -20,11 +27,16 @@ a derivation. It is picked up automatically.
 
 `.github/workflows/build.yml` runs daily at 06:00 UTC and on manual dispatch:
 
-1. Fetches the latest `l0ng-ai/openidea` release tag.
-2. If it differs from the pinned `version`, recomputes the `.deb` hash,
-   updates `packages/openidea.nix`, and commits + pushes.
-3. Builds `packages.x86_64-linux.openidea`.
-4. Pushes the whole closure (`nix path-info -r`) to Cachix.
+1. Fetches the latest `l0ng-ai/openidea` release tag. If it differs from the
+   pinned `version`, recomputes the `.deb` hash, updates
+   `packages/openidea.nix`, and commits + pushes.
+2. Fetches the latest stable `huanfeng/WindInput` release tag and pins the
+   `windinput` input to it with
+   `nix flake lock --override-input windinput github:huanfeng/WindInput/<tag>`.
+   If `flake.lock` changes, commits + pushes.
+3. Builds `packages.x86_64-linux.openidea` and `packages.x86_64-linux.harmonyos-sans`.
+4. Builds `packages.x86_64-linux.windinput`.
+5. Pushes each closure (`nix path-info -r`) to Cachix.
 
 Required repository configuration:
 
@@ -33,8 +45,8 @@ Required repository configuration:
 | Variable | `CACHIX_CACHE` | Cachix cache name, e.g. `ivannix` |
 | Secret | `CACHIX_AUTH_TOKEN` | Cachix write token |
 
-Manual dispatch always builds, so the first run seeds the cache even when the
-version is already current.
+Manual dispatch always builds, so the first run seeds the cache even when
+the version is already current.
 
 ## Local usage
 

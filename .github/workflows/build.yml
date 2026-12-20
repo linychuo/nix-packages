@@ -44,39 +44,38 @@ jobs:
           echo "changed=true" >> "$GITHUB_OUTPUT"
           echo "version=$version" >> "$GITHUB_OUTPUT"
 
-      - name: Check Nordwand Mono release
-        id: nordwand
+      - name: Check WindInput release
+        id: windinput
         continue-on-error: true
         run: |
           set -euo pipefail
-          latest="$(curl -fsSL -H "Authorization: Bearer ${{ secrets.GITHUB_TOKEN }}" -H "Accept: application/vnd.github+json" https://api.github.com/repos/tywr/Nordwand-Mono/releases/latest | sed -n 's/.*"tag_name": *"\([^"]*\)".*/\1/p')"
-          version="${latest#v}"
-          current="$(sed -n 's/^  version = "\(.*\)";/\1/p' packages/nerdwand-mono.nix | head -1)"
-          echo "upstream=${latest} (version ${version}), pinned=${current}"
-          if [ "$version" = "$current" ]; then
+          latest="$(curl -fsSL -H "Authorization: Bearer ${{ secrets.GITHUB_TOKEN }}" -H "Accept: application/vnd.github+json" https://api.github.com/repos/huanfeng/WindInput/releases/latest | sed -n 's/.*"tag_name": *"\([^"]*\)".*/\1/p')"
+          # releases/latest already skips prereleases. The tag name (v0.136.0)
+          # is a real git ref, so it can be used verbatim as the flake ref.
+          echo "upstream=${latest}"
+          # Pin the windinput input to the latest stable tag and let Nix resolve
+          # the revision. If the lock already matches, `nix flake lock` leaves it
+          # untouched and the subsequent git diff is empty.
+          nix flake lock --override-input windinput "github:huanfeng/WindInput/${latest}"
+          if git diff --quiet -- flake.lock; then
             echo "changed=false" >> "$GITHUB_OUTPUT"; exit 0
           fi
-          hash="$(nix-prefetch-url --type sha256 "https://github.com/tywr/Nordwand-Mono/releases/download/${latest}/NerdwandMono-OTF.zip")"
-          sri="$(nix hash convert --to sri --hash-algo sha256 "$hash")"
-          sed -i "s/^  version = \".*\";/  version = \"${version}\";/" packages/nerdwand-mono.nix
-          sed -i "s|hash = \"[^\"]*\";|hash = \"${sri}\";|" packages/nerdwand-mono.nix
           echo "changed=true" >> "$GITHUB_OUTPUT"
-          echo "version=$version" >> "$GITHUB_OUTPUT"
 
       - name: Commit version bumps
-        if: steps.openidea.outputs.changed == 'true' || steps.nordwand.outputs.changed == 'true'
+        if: steps.openidea.outputs.changed == 'true' || steps.windinput.outputs.changed == 'true'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add packages/openidea.nix packages/nerdwand-mono.nix
+          git add packages/openidea.nix flake.lock
           git commit -m "chore: bump pinned upstream packages"
           git push
 
       - name: Build and push to Cachix
-        if: steps.openidea.outputs.changed == 'true' || steps.nordwand.outputs.changed == 'true' || github.event_name == 'workflow_dispatch' || github.event_name == 'push'
+        if: steps.openidea.outputs.changed == 'true' || steps.windinput.outputs.changed == 'true' || github.event_name == 'workflow_dispatch' || github.event_name == 'push'
         run: |
-          nix build --impure .#openidea .#nerdwand-mono .#harmonyos-sans
-          cachix push "$CACHIX_CACHE" $(nix path-info -r --impure .#openidea .#nerdwand-mono .#harmonyos-sans)
+          nix build --impure .#openidea .#harmonyos-sans
+          cachix push "$CACHIX_CACHE" $(nix path-info -r --impure .#openidea .#harmonyos-sans)
         env:
           CACHIX_CACHE: ${{ vars.CACHIX_CACHE }}
           # harmonyos-sans is unfreeRedistributable; --impure lets the flake
@@ -84,6 +83,7 @@ jobs:
           NIXPKGS_ALLOW_UNFREE: "1"
 
       - name: Build and push WindInput to Cachix
+        if: steps.windinput.outputs.changed == 'true' || github.event_name == 'workflow_dispatch' || github.event_name == 'push'
         run: |
           nix build .#windinput
           cachix push "$CACHIX_CACHE" $(nix path-info -r .#windinput)
