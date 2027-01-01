@@ -38,6 +38,7 @@
       "inputs": {
         "flake-utils": "flake-utils",
         "nixpkgs": "nixpkgs",
+        "wind-setting": "wind-setting",
         "windinput": "windinput"
       }
     },
@@ -59,16 +60,17 @@
     "wind-setting": {
       "flake": false,
       "locked": {
-        "lastModified": 1794669694,
-        "narHash": "sha256-MUnarmxLMiL8nwF+Gh6Qp2jwnWv/vl7s/K9Q0FPJrqI=",
+        "lastModified": 1798468292,
+        "narHash": "sha256-K5Q3lLn4DrD1wcZMh9UDXC2PzFjoKrzpqivqY9kfr28=",
         "owner": "huanfeng",
         "repo": "wind-setting",
-        "rev": "9bca68ce55839b570c9a3c3b521e20c581f7a262",
+        "rev": "827719a07a72e1ca08b7c94c3ba48870e553711e",
         "type": "github"
       },
       "original": {
         "owner": "huanfeng",
         "repo": "wind-setting",
+        "rev": "827719a07a72e1ca08b7c94c3ba48870e553711e",
         "type": "github"
       }
     },
@@ -93,7 +95,9 @@
         "nixpkgs": [
           "nixpkgs"
         ],
-        "wind-setting": "wind-setting",
+        "wind-setting": [
+          "wind-setting"
+        ],
         "wind-ui-rust": "wind-ui-rust"
       },
       "locked": {

@@ -4,9 +4,18 @@
   inputs = {
     nixpkgs.url = "github:nixos/nixpkgs/nixos-26.05";
     flake-utils.url = "github:numtide/flake-utils";
-    windinput.url = "github:huanfeng/WindInput";
-    # Match the main flake's nixpkgs so the fcitx5 ABI lines up.
-    windinput.inputs.nixpkgs.follows = "nixpkgs";
+    windinput = {
+      url = "github:huanfeng/WindInput";
+      # Match the main flake's nixpkgs so the fcitx5 ABI lines up.
+      inputs.nixpkgs.follows = "nixpkgs";
+      # WindInput 0.137.0's flake.lock pins an older wind-setting without the
+      # `any-file` feature expected by its Nix build. Pin a compatible revision.
+      inputs."wind-setting".follows = "wind-setting";
+    };
+    "wind-setting" = {
+      url = "github:huanfeng/wind-setting/827719a07a72e1ca08b7c94c3ba48870e553711e";
+      flake = false;
+    };
   };
 
   outputs =
@@ -15,6 +24,7 @@
       nixpkgs,
       flake-utils,
       windinput,
+      ...
     }:
     flake-utils.lib.eachDefaultSystem (
       system:

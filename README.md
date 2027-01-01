@@ -11,6 +11,7 @@ flake.nix                  # auto-discovers every packages/*.nix
 packages/
   openidea.nix             # openidea: wraps the official release .deb
   switchblade.nix          # switchblade: wraps the upstream Linux binary
+  vena.nix                 # vena: wraps the linychuo/vena release tarball
   harmonyos-sans.nix       # Huawei HarmonyOS Sans SC font
 .github/workflows/build.yml
 ```
