@@ -79,8 +79,11 @@ jobs:
           if [ "$version" = "$current" ]; then
             echo "changed=false" >> "$GITHUB_OUTPUT"; exit 0
           fi
-          hash="$(nix-prefetch-url --type sha256 "https://github.com/linychuo/vena/releases/download/${latest}/vena-${version}-linux-x86_64.tar.gz")"
-          sri="$(nix hash convert --to sri --hash-algo sha256 "$hash")"
+          tmp="$(mktemp -d)"
+          curl -fsSL --http1.1 "https://github.com/linychuo/vena/releases/download/${latest}/vena-${version}-linux-x86_64.tar.gz" -o "$tmp/vena.tar.gz"
+          tar -xzf "$tmp/vena.tar.gz" -C "$tmp"
+          sri="$(nix hash path --type sha256 --sri "$tmp/vena-${version}-linux-x86_64")"
+          rm -rf "$tmp"
           sed -i "s/^  version = \".*\";/  version = \"${version}\";/" packages/vena.nix
           sed -i "0,/^\([[:space:]]*\)hash = /s|^\([[:space:]]*\)hash = \".*\";|\1hash = \"${sri}\";|" packages/vena.nix
           echo "changed=true" >> "$GITHUB_OUTPUT"

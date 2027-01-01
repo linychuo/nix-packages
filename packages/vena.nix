@@ -8,7 +8,7 @@ let
   # The Nix package wraps it with nixpkgs' mihomo and Nix library paths.
   src = pkgs.fetchzip {
     url = "https://github.com/linychuo/vena/releases/download/v${version}/vena-${version}-linux-x86_64.tar.gz";
-    hash = "sha256-JLDQOyrwhPZMzLLPBMLA6BKj+AyTmabvyU05o11Rluc=";
+    hash = "sha256-Kpq8o0DoABLrgYB922TFimx5AbGGoHt93rIaaG307J0=";
     extension = "tar.gz";
     # GitHub's release CDN can stall on HTTP/2 from some networks.
     curlOptsList = [ "--http1.1" "--retry" "3" ];
