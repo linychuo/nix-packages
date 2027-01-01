@@ -130,7 +130,14 @@ jobs:
       - name: Build and push WindInput to Cachix
         if: steps.windinput.outputs.changed == 'true' || github.event_name == 'workflow_dispatch' || github.event_name == 'push'
         run: |
-          nix build .#windinput
+          set +e
+          nix build .#windinput --print-build-logs > /tmp/wi.log 2>&1
+          rc=$?
+          if [ $rc -ne 0 ]; then
+            grep -iE 'error|failed|cannot|does not contain|not found' /tmp/wi.log | tail -80 | sed 's/^/::error::/' || true
+            echo "::error::windinput build exit $rc"
+            exit $rc
+          fi
           cachix push "$CACHIX_CACHE" $(nix path-info -r .#windinput)
         env:
           CACHIX_CACHE: ${{ vars.CACHIX_CACHE }}
