@@ -134,8 +134,7 @@ jobs:
           nix build .#windinput --print-build-logs > /tmp/wi.log 2>&1
           rc=$?
           if [ $rc -ne 0 ]; then
-            grep -iE 'error|failed|cannot|does not contain|not found' /tmp/wi.log | tail -80 | sed 's/^/::error::/' || true
-            echo "::error::windinput build exit $rc"
+            tail -n 80 /tmp/wi.log | sed 's/^/::error::/' || true
             exit $rc
           fi
           cachix push "$CACHIX_CACHE" $(nix path-info -r .#windinput)
