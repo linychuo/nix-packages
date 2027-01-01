@@ -10,6 +10,7 @@ local machine can pull the prebuilt store path instead of building it.
 flake.nix                  # auto-discovers every packages/*.nix
 packages/
   openidea.nix             # openidea: wraps the official release .deb
+  switchblade.nix          # switchblade: wraps the upstream Linux binary
   harmonyos-sans.nix       # Huawei HarmonyOS Sans SC font
 .github/workflows/build.yml
 ```
@@ -30,13 +31,17 @@ a derivation. It is picked up automatically.
 1. Fetches the latest `l0ng-ai/openidea` release tag. If it differs from the
    pinned `version`, recomputes the `.deb` hash, updates
    `packages/openidea.nix`, and commits + pushes.
-2. Fetches the latest stable `huanfeng/WindInput` release tag and pins the
+2. Fetches the latest `anomalyco/switchblade` release tag. If it differs from
+   the pinned `version`, recomputes the Linux binary and icon hashes, updates
+   `packages/switchblade.nix`, and commits + pushes.
+3. Fetches the latest stable `huanfeng/WindInput` release tag and pins the
    `windinput` input to it with
    `nix flake lock --override-input windinput github:huanfeng/WindInput/<tag>`.
    If `flake.lock` changes, commits + pushes.
-3. Builds `packages.x86_64-linux.openidea` and `packages.x86_64-linux.harmonyos-sans`.
-4. Builds `packages.x86_64-linux.windinput`.
-5. Pushes each closure (`nix path-info -r`) to Cachix.
+4. Builds `packages.x86_64-linux.openidea`, `packages.x86_64-linux.switchblade`
+   and `packages.x86_64-linux.harmonyos-sans`.
+5. Builds `packages.x86_64-linux.windinput`.
+6. Pushes each closure (`nix path-info -r`) to Cachix.
 
 Required repository configuration:
 
