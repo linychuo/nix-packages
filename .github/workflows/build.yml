@@ -131,3 +131,24 @@ jobs:
           cachix push "$CACHIX_CACHE" $(nix path-info -r .#windinput)
         env:
           CACHIX_CACHE: ${{ vars.CACHIX_CACHE }}
+
+  vena:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+
+      - uses: cachix/install-nix-action@v31.11.3
+        with:
+          nix_path: nixpkgs/nixos-26.05
+
+      - uses: cachix/cachix-action@v17
+        with:
+          name: ${{ vars.CACHIX_CACHE }}
+          authToken: ${{ secrets.CACHIX_AUTH_TOKEN }}
+
+      - name: Build and push vena
+        run: |
+          nix build .#vena
+          cachix push "$CACHIX_CACHE" $(nix path-info -r .#vena)
+        env:
+          CACHIX_CACHE: ${{ vars.CACHIX_CACHE }}
