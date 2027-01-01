@@ -2,7 +2,7 @@ pkgs:
 
 let
   pname = "switchblade";
-  version = "0.1.33";
+  version = "0.1.39";
 
   # The binary dlopens Vulkan/EGL/dbus at runtime, and links the rest below.
   # Keeping them in `buildInputs` lets autoPatchelf resolve the NEEDED entries;
@@ -38,7 +38,7 @@ pkgs.stdenv.mkDerivation {
 
   src = pkgs.fetchurl {
     url = "https://github.com/anomalyco/switchblade/releases/download/v${version}/switchblade-${version}-linux-x64";
-    hash = "sha256-c4O/+FhN+joVGnX2NjZiKhz/0ljDd0MGO4VHCK58FX8=";
+    hash = "sha256-Lte+mcKUgp1ZI4sNq8N1/IpOixHApu40MXCGlWG+AQ4=";
   };
 
   icon = pkgs.fetchurl {
