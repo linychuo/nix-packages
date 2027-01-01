@@ -134,9 +134,10 @@ jobs:
           nix build .#windinput --print-build-logs > /tmp/wi.log 2>&1
           rc=$?
           if [ $rc -ne 0 ]; then
-            tail -n 80 /tmp/wi.log | sed 's/^/::error::/' || true
+            grep -v '^copying path' /tmp/wi.log | tail -n 60 | sed 's/^/::error::/' || true
             exit $rc
           fi
+          echo "windinput build ok; pushing to cachix"
           cachix push "$CACHIX_CACHE" $(nix path-info -r .#windinput)
         env:
           CACHIX_CACHE: ${{ vars.CACHIX_CACHE }}
