@@ -132,6 +132,7 @@ pkgs.stdenv.mkDerivation {
     # Stage the pinned Blood toolchain and its pkg/ tree.
     mkdir -p .toolchain/blood-0.0.27/bin .blood
     tar -xzf ${bloodBin} -C .toolchain/blood-0.0.27/bin
+    chmod -R u+w .toolchain/blood-0.0.27/bin
     chmod +x .toolchain/blood-0.0.27/bin/blood
     autoPatchelf -- "$PWD/.toolchain/blood-0.0.27/bin"
 
