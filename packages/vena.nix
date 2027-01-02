@@ -2,13 +2,13 @@ pkgs:
 
 let
   pname = "vena";
-  version = "0.1.6";
+  version = "0.1.7";
 
   # Tarball published by .github/workflows/release.yml in linychuo/vena.
   # The Nix package wraps it with nixpkgs' mihomo and Nix library paths.
   src = pkgs.fetchzip {
     url = "https://github.com/linychuo/vena/releases/download/v${version}/vena-${version}-linux-x86_64.tar.gz";
-    hash = "sha256-e7LPDuOiFM8oQFKGllpbxzAhaNCePK8ntKwKMrfAQ3M=";
+    hash = "sha256-2ON5+H2lSNany6/3js0OCIBlfD8ewiEtJx7RJpzH3aA=";
     extension = "tar.gz";
     # GitHub's release CDN can stall on HTTP/2 from some networks.
     curlOptsList = [ "--http1.1" "--retry" "3" ];
