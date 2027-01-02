@@ -11,7 +11,6 @@ flake.nix                  # auto-discovers every packages/*.nix
 packages/
   openidea.nix             # openidea: wraps the official release .deb
   switchblade.nix          # switchblade: wraps the upstream Linux binary
-  bloodmail.nix            # bloodmail: wraps the official Linux release ZIP
   vena.nix                 # vena: wraps the linychuo/vena release tarball
   harmonyos-sans.nix       # Huawei HarmonyOS Sans SC font
 .github/workflows/build.yml
@@ -40,18 +39,14 @@ a derivation. It is picked up automatically.
 3. Fetches the latest `linychuo/vena` release tag. If it differs from the
    pinned `version`, downloads the release tarball, recomputes its recursive
    hash, updates `packages/vena.nix`, and commits + pushes.
-4. Fetches the latest `DeepanshuMishraa/bloodmail` release tag. If it differs
-   from the pinned `version`, recomputes the Linux ZIP hash, updates
-   `packages/bloodmail.nix`, and commits + pushes.
-5. Fetches the latest stable `huanfeng/WindInput` release tag and pins the
+4. Fetches the latest stable `huanfeng/WindInput` release tag and pins the
    `windinput` input to it with
    `nix flake lock --override-input windinput github:huanfeng/WindInput/<tag>`.
    If `flake.lock` changes, commits + pushes.
-6. Builds `packages.x86_64-linux.openidea`, `packages.x86_64-linux.switchblade`,
-   `packages.x86_64-linux.bloodmail`, `packages.x86_64-linux.vena` and
-   `packages.x86_64-linux.harmonyos-sans`.
-7. Builds `packages.x86_64-linux.windinput` in a separate step.
-8. Pushes each closure (`nix path-info -r`) to Cachix.
+5. Builds `packages.x86_64-linux.openidea`, `packages.x86_64-linux.switchblade`,
+   `packages.x86_64-linux.vena` and `packages.x86_64-linux.harmonyos-sans`.
+6. Builds `packages.x86_64-linux.windinput` in a separate step.
+7. Pushes each closure (`nix path-info -r`) to Cachix.
 
 A separate `vena` CI job also builds and pushes `packages.x86_64-linux.vena`
 on its own, so Vena cache updates are not blocked by a WindInput build

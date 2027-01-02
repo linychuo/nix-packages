@@ -89,25 +89,6 @@ jobs:
           echo "changed=true" >> "$GITHUB_OUTPUT"
           echo "version=$version" >> "$GITHUB_OUTPUT"
 
-      - name: Check bloodmail release
-        id: bloodmail
-        continue-on-error: true
-        run: |
-          set -euo pipefail
-          latest="$(curl -fsSL -H "Authorization: Bearer ${{ secrets.GITHUB_TOKEN }}" -H "Accept: application/vnd.github+json" https://api.github.com/repos/DeepanshuMishraa/bloodmail/releases/latest | sed -n 's/.*"tag_name": *"\([^"]*\)".*/\1/p')"
-          version="${latest#v}"
-          current="$(sed -n 's/^  version = "\(.*\)";/\1/p' packages/bloodmail.nix | head -1)"
-          echo "upstream=${latest} (version ${version}), pinned=${current}"
-          if [ "$version" = "$current" ]; then
-            echo "changed=false" >> "$GITHUB_OUTPUT"; exit 0
-          fi
-          hash="$(nix-prefetch-url --type sha256 "https://github.com/DeepanshuMishraa/bloodmail/releases/download/${latest}/Bloodmail-linux-x86_64.zip")"
-          sri="$(nix hash convert --to sri --hash-algo sha256 "$hash")"
-          sed -i "s/^  version = \".*\";/  version = \"${version}\";/" packages/bloodmail.nix
-          sed -i "0,/^\([[:space:]]*\)hash = /s|^\([[:space:]]*\)hash = \".*\";|\1hash = \"${sri}\";|" packages/bloodmail.nix
-          echo "changed=true" >> "$GITHUB_OUTPUT"
-          echo "version=$version" >> "$GITHUB_OUTPUT"
-
       - name: Check WindInput release
         id: windinput
         continue-on-error: true
@@ -127,19 +108,19 @@ jobs:
           echo "changed=true" >> "$GITHUB_OUTPUT"
 
       - name: Commit version bumps
-        if: steps.openidea.outputs.changed == 'true' || steps.windinput.outputs.changed == 'true' || steps.switchblade.outputs.changed == 'true' || steps.bloodmail.outputs.changed == 'true' || steps.vena.outputs.changed == 'true'
+        if: steps.openidea.outputs.changed == 'true' || steps.windinput.outputs.changed == 'true' || steps.switchblade.outputs.changed == 'true' || steps.vena.outputs.changed == 'true'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add packages/openidea.nix packages/switchblade.nix packages/bloodmail.nix packages/vena.nix flake.lock
+          git add packages/openidea.nix packages/switchblade.nix packages/vena.nix flake.lock
           git commit -m "chore: bump pinned upstream packages"
           git push
 
       - name: Build and push to Cachix
-        if: steps.openidea.outputs.changed == 'true' || steps.windinput.outputs.changed == 'true' || steps.switchblade.outputs.changed == 'true' || steps.bloodmail.outputs.changed == 'true' || steps.vena.outputs.changed == 'true' || github.event_name == 'workflow_dispatch' || github.event_name == 'push'
+        if: steps.openidea.outputs.changed == 'true' || steps.windinput.outputs.changed == 'true' || steps.switchblade.outputs.changed == 'true' || steps.vena.outputs.changed == 'true' || github.event_name == 'workflow_dispatch' || github.event_name == 'push'
         run: |
-          nix build --impure .#openidea .#harmonyos-sans .#switchblade .#bloodmail .#vena
-          cachix push "$CACHIX_CACHE" $(nix path-info -r --impure .#openidea .#harmonyos-sans .#switchblade .#bloodmail .#vena)
+          nix build --impure .#openidea .#harmonyos-sans .#switchblade .#vena
+          cachix push "$CACHIX_CACHE" $(nix path-info -r --impure .#openidea .#harmonyos-sans .#switchblade .#vena)
         env:
           CACHIX_CACHE: ${{ vars.CACHIX_CACHE }}
           # harmonyos-sans is unfreeRedistributable; --impure lets the flake
