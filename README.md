@@ -17,10 +17,11 @@ packages/
 ```
 
 WindInput is not a `packages/*.nix` file: it is a flake input
-(`windinput.url = "github:huanfeng/WindInput"`) wrapped in `flake.nix` with
-two local patches (variable-font TTC face index + wayland addon dependency).
-Because it is an input, its version lives in `flake.lock`, not in a package
-file.
+(`windinput.url = "github:huanfeng/WindInput"`) wrapped in `flake.nix`. The
+wrapper adds the `wayland` addon dependency and pins a compatible
+`wind-setting` revision (WindInput 0.137.0 expects the `any-file` feature
+that its own lock file predates). Because it is an input, its version lives
+in `flake.lock`, not in a package file.
 
 Adding a package: drop a `packages/<name>.nix` that takes `pkgs` and returns
 a derivation. It is picked up automatically.
@@ -35,14 +36,21 @@ a derivation. It is picked up automatically.
 2. Fetches the latest `anomalyco/switchblade` release tag. If it differs from
    the pinned `version`, recomputes the Linux binary and icon hashes, updates
    `packages/switchblade.nix`, and commits + pushes.
-3. Fetches the latest stable `huanfeng/WindInput` release tag and pins the
+3. Fetches the latest `linychuo/vena` release tag. If it differs from the
+   pinned `version`, downloads the release tarball, recomputes its recursive
+   hash, updates `packages/vena.nix`, and commits + pushes.
+4. Fetches the latest stable `huanfeng/WindInput` release tag and pins the
    `windinput` input to it with
    `nix flake lock --override-input windinput github:huanfeng/WindInput/<tag>`.
    If `flake.lock` changes, commits + pushes.
-4. Builds `packages.x86_64-linux.openidea`, `packages.x86_64-linux.switchblade`
-   and `packages.x86_64-linux.harmonyos-sans`.
-5. Builds `packages.x86_64-linux.windinput`.
-6. Pushes each closure (`nix path-info -r`) to Cachix.
+5. Builds `packages.x86_64-linux.openidea`, `packages.x86_64-linux.switchblade`,
+   `packages.x86_64-linux.vena` and `packages.x86_64-linux.harmonyos-sans`.
+6. Builds `packages.x86_64-linux.windinput` in a separate step.
+7. Pushes each closure (`nix path-info -r`) to Cachix.
+
+A separate `vena` CI job also builds and pushes `packages.x86_64-linux.vena`
+on its own, so Vena cache updates are not blocked by a WindInput build
+failure.
 
 Required repository configuration:
 
@@ -70,7 +78,10 @@ Then consume the package:
 ```nix
 inputs.nix-packages.url = "github:linychuo/nix-packages";
 # ...
-home.packages = [ inputs.nix-packages.packages.x86_64-linux.openidea ];
+home.packages = [
+  inputs.nix-packages.packages.x86_64-linux.openidea
+  inputs.nix-packages.packages.x86_64-linux.vena
+];
 ```
 
 Update to a new upstream release:
