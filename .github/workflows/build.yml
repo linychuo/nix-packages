@@ -167,11 +167,7 @@ jobs:
           CACHIX_CACHE: ${{ vars.CACHIX_CACHE }}
 
   crypt:
-    if: >-
-      github.event_name == 'workflow_dispatch' ||
-      (github.event_name == 'push' &&
-       (contains(github.event.head_commit.modified, 'packages/crypt.nix') ||
-        contains(github.event.head_commit.added, 'packages/crypt.nix')))
+    if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7.0.1
