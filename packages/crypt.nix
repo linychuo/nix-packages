@@ -70,6 +70,7 @@ let
     freetype
     dbus
     zlib
+    libgcc
   ];
 
   # Libraries loaded with dlopen() at runtime (GTK/Secret Service, Vulkan,
