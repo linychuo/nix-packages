@@ -54,37 +54,25 @@
           // {
             # WindInput ships its own flake with a NixOS/fcitx5 package.
             #
-            # Two patches on top of it:
+            # The addon conf does not declare a dependency on the `wayland`
+            # module, so fcitx5 may load windinput first; WaylandCandidatePanel
+            # then looks up `wayland` once, finds nothing and permanently
+            # disables the Wayland candidate window. Declare the dependency so
+            # the module is there before the addon is constructed.
             #
-            # 1. fontconfig encodes a variable-font TTC face as
-            #    `(instance << 16) | face_index` (Noto Sans CJK SC Regular =
-            #    262146), while ttf_parser::Face::parse wants the plain face
-            #    index. Unmasked, every CJK face fails to load and the candidate
-            #    window draws blank. The service (where wind-ui lives) is rebuilt
-            #    with the mask.
-            # 2. The addon conf does not declare a dependency on the `wayland`
-            #    module, so fcitx5 may load windinput first; WaylandCandidatePanel
-            #    then looks up `wayland` once, finds nothing and permanently
-            #    disables the Wayland candidate window. Declare the dependency so
-            #    the module is there before the addon is constructed.
-            #
-            # The addon is rebuilt against the patched service because it bakes
-            # the service's store path at configure time.
+            # (The old fontconfig FC_INDEX mask patch is no longer needed:
+            # WindInput 0.137.0 splits the fc index itself in
+            # wind-ui/text/linux/variation.rs.)
             windinput =
               let
                 upstream = windinput.packages.${system};
                 src = windinput.outPath;
                 version = nixpkgs.lib.removeSuffix "\n" (builtins.readFile (src + "/docs/VERSION"));
-                patchedService = upstream.windinput-service.overrideAttrs (old: {
-                  postPatch = (old.postPatch or "") + ''
-                    substituteInPlace crates/wind-ui/src/text/linux/fontconfig.rs --replace-fail 'index: index.max(0) as u32,' 'index: (index.max(0) as u32) & 0xffff,'
-                  '';
-                });
                 patchedAddon =
                   let
                     base = pkgs.callPackage (src + "/wind_linux/nix/addon.nix") {
                       inherit version;
-                      service = patchedService;
+                      service = upstream.windinput-service;
                       setting = upstream.wind-setting;
                     };
                   in
@@ -96,7 +84,7 @@
               in
               pkgs.callPackage (src + "/wind_linux/nix/package.nix") {
                 inherit version;
-                windinput-service = patchedService;
+                windinput-service = upstream.windinput-service;
                 windinput-fcitx5 = patchedAddon;
                 wind-setting = upstream.wind-setting;
               };
