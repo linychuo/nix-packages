@@ -134,7 +134,7 @@ jobs:
           nix build .#windinput --print-build-logs --keep-going > /tmp/wi.log 2>&1
           rc=$?
           if [ $rc -ne 0 ]; then
-            grep -E 'error:|^> ' /tmp/wi.log | tail -n 50 | sed 's/^/::error::/' || true
+            sed 's/\x1b\[[0-9;]*m//g' /tmp/wi.log | grep -E 'error:|^ *>' | tail -n 80 | sed 's/^/::error::/' || true
             exit $rc
           fi
 
