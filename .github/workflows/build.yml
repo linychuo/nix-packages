@@ -130,7 +130,13 @@ jobs:
       - name: Build WindInput
         if: steps.windinput.outputs.changed == 'true' || github.event_name == 'workflow_dispatch' || github.event_name == 'push'
         run: |
-          nix build .#windinput --print-build-logs
+          set +e
+          nix build .#windinput --print-build-logs --keep-going > /tmp/wi.log 2>&1
+          rc=$?
+          if [ $rc -ne 0 ]; then
+            grep -E 'error:|^> ' /tmp/wi.log | tail -n 50 | sed 's/^/::error::/' || true
+            exit $rc
+          fi
 
       - name: Push WindInput to Cachix
         if: steps.windinput.outputs.changed == 'true' || github.event_name == 'workflow_dispatch' || github.event_name == 'push'
