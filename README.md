@@ -11,6 +11,7 @@ flake.nix                  # auto-discovers every packages/*.nix
 packages/
   openidea.nix             # openidea: wraps the official release .deb
   switchblade.nix          # switchblade: wraps the upstream Linux binary
+  crypt.nix                # crypt: builds the Blood source with baseline x86-64
   vena.nix                 # vena: wraps the linychuo/vena release tarball
   harmonyos-sans.nix       # Huawei HarmonyOS Sans SC font
 .github/workflows/build.yml
@@ -51,6 +52,11 @@ a derivation. It is picked up automatically.
 A separate `vena` CI job also builds and pushes `packages.x86_64-linux.vena`
 on its own, so Vena cache updates are not blocked by a WindInput build
 failure.
+
+`packages/crypt.nix` is built in a separate `crypt` CI job as well. Unlike
+the other packages it compiles Crypt v0.3.12 from source with the pinned
+Blood toolchain and explicitly links for baseline x86-64 (no AVX2/BMI), so
+the resulting binary also runs on older CPUs.
 
 Required repository configuration:
 

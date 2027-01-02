@@ -165,3 +165,30 @@ jobs:
           cachix push "$CACHIX_CACHE" $(nix path-info -r .#vena)
         env:
           CACHIX_CACHE: ${{ vars.CACHIX_CACHE }}
+
+  crypt:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'push' &&
+       (contains(github.event.head_commit.modified, 'packages/crypt.nix') ||
+        contains(github.event.head_commit.added, 'packages/crypt.nix')))
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+
+      - uses: cachix/install-nix-action@v31.11.3
+        with:
+          nix_path: nixpkgs/nixos-26.05
+
+      - uses: cachix/cachix-action@v17
+        with:
+          name: ${{ vars.CACHIX_CACHE }}
+          authToken: ${{ secrets.CACHIX_AUTH_TOKEN }}
+
+      - name: Build and push crypt
+        run: |
+          nix build --impure --print-build-logs .#crypt
+          cachix push "$CACHIX_CACHE" $(nix path-info -r --impure .#crypt)
+        env:
+          CACHIX_CACHE: ${{ vars.CACHIX_CACHE }}
+          NIXPKGS_ALLOW_UNFREE: "1"
